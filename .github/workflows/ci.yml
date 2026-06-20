@@ -1,0 +1,35 @@
+name: ci
+on:
+  push:
+  pull_request:
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Validate technique frontmatter & taxonomy consistency
+        run: python3 scripts/check_frontmatter.py
+
+      - name: Check internal markdown links
+        run: python3 scripts/check_links.py
+
+      - name: Byte-compile Python (injector + tools)
+        run: |
+          python3 -m py_compile \
+            lab/injectors/cot_inject.py \
+            tools/takatk/cot.py tools/takatk/__init__.py \
+            tools/gen_corpus.py tools/detect_demo.py \
+            scripts/check_frontmatter.py scripts/check_links.py
+
+      - name: Injector dry-run (no network)
+        run: python3 lab/injectors/cot_inject.py --dry-run ghost --count 3 --hostile
+
+      - name: Generate corpus and run reference detector demo
+        run: |
+          python3 tools/gen_corpus.py
+          python3 tools/detect_demo.py

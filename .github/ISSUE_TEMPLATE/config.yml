@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Report a vulnerability in a TAK product
+    url: https://tak.gov/
+    about: >-
+      Do NOT file product 0-days here. Report unpatched vulnerabilities in TAK
+      Server / ATAK / OpenTAKServer / FreeTAKServer / taky to the vendor/project
+      first. See SECURITY.md.

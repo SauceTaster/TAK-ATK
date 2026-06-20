@@ -1,0 +1,50 @@
+# TAK-ATK — keep the repo clean of operational artifacts
+
+# Never commit real certs, keys, or credentials
+*.p12
+*.pem
+*.jks
+*.key
+*.crt
+*.csr
+*.keystore
+*.truststore
+truststore-*.p12
+**/certs/**
+!**/certs/.gitkeep
+!**/certs/README.md
+
+# Never commit captured operational data (real PCAPs / real CoT from live nets)
+*.pcap
+*.pcapng
+captures/
+# Synthetic, fabricated samples ARE tracked (e.g. datasets/*.jsonl). The cert/key/
+# pcap blocks above still win everywhere, so secrets are never committed even there.
+
+# Local lab state
+lab/.env
+lab/data/
+lab/logs/
+*.log
+
+# TAK Server / build artifacts
+*.zip
+!docs/**/*.zip
+takserver*/
+*.jar
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+.env
+
+# Node
+node_modules/
+
+# Editor / OS
+.DS_Store
+.idea/
+.vscode/
+*.swp

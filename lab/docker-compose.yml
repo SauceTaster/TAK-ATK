@@ -1,0 +1,51 @@
+# TAK-ATK lab — TEMPLATE compose. Read lab/README.md first.
+#
+# This is a STARTING POINT, not a turnkey deployment: pin image tags/versions to
+# the current release and review each project's own deploy docs before use. The
+# `taky` pip quickstart in lab/README.md needs no Docker and is recommended first.
+#
+# Run ONLY on an isolated host/network. Throwaway certs, fabricated data.
+services:
+  # --- PostgreSQL backend (CoT store = the queryable detection substrate) -----
+  db:
+    image: postgis/postgis:15-3.4
+    environment:
+      POSTGRES_DB: takatk_lab
+      POSTGRES_USER: lab
+      POSTGRES_PASSWORD: lab-only-not-a-secret
+    volumes:
+      - ./data/db:/var/lib/postgresql/data
+    networks: [labnet]
+
+  # --- OpenTAKServer (adapt image/tag to the current release) -----------------
+  # See https://docs.opentakserver.io/ for the authoritative compose; this stub
+  # only sketches the shape. RabbitMQ / nginx / cert setup are project-specific.
+  ots:
+    image: ghcr.io/opentakserver/opentakserver:latest   # <-- PIN a real tag
+    depends_on: [db]
+    environment:
+      OTS_LISTENER_PORT: "8089"        # CoT mTLS stream
+    ports:
+      - "127.0.0.1:8089:8089"          # CoT streaming (TLS)
+      - "127.0.0.1:8080:8080"          # Marti HTTP (study the unauth surface)
+      - "127.0.0.1:8443:8443"          # Marti HTTPS / WebTAK
+      - "127.0.0.1:8446:8446"          # cert signing
+    volumes:
+      - ./data/ots:/opt/opentakserver
+    networks: [labnet]
+
+  # --- packet capture sidecar (writes pcap you can replay into Zeek/Suricata) --
+  capture:
+    image: nicolaka/netshoot:latest
+    network_mode: "service:ots"        # share the server's network namespace
+    cap_add: [NET_ADMIN, NET_RAW]
+    command: >
+      tcpdump -i any -w /caps/cot.pcap
+      'tcp port 8089 or tcp port 8080 or tcp port 8088 or udp port 6969'
+    volumes:
+      - ./data/caps:/caps
+    depends_on: [ots]
+
+networks:
+  labnet:
+    driver: bridge

@@ -1,0 +1,4 @@
+# cot_inject.py needs NOTHING here — it is Python 3.8+ stdlib only.
+# These are optional, for protobuf / mesh extensions and richer CoT handling.
+pytak>=6.0.0        # async TAK client: TLS stream + mesh, protobuf via TAK_PROTO=1
+takproto>=2.0.0     # xml2proto / parse_proto — TAK Protocol v0/v1 framing
